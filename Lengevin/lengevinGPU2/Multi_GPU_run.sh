@@ -1,17 +1,18 @@
 #!/bin/bash
 # Runs langevin on every GPU at the same time, one copy per GPU.
+# All output goes into one folder.
 
 N_GPUS=8                 # number of lines from nvidia-smi -L
 TOTAL=1000000            # total particles across all GPUs
-PREFIX=camel             # output files: camel_gpu0_counts.bin, ...
+OUTDIR=camel_run         # folder for all files of this run
 
 PER_GPU=$((TOTAL / N_GPUS))
 
+mkdir -p $OUTDIR         # create the folder (no error if it already exists)
+
 for g in $(seq 0 $((N_GPUS - 1))); do
-    # CUDA_VISIBLE_DEVICES=g : this copy only sees GPU g
-    # seed = g               : every copy gets different random numbers
-    CUDA_VISIBLE_DEVICES=$g ./langevin $g ${PREFIX}_gpu$g $PER_GPU > ${PREFIX}_gpu$g.log &
+    CUDA_VISIBLE_DEVICES=$g ./langevin $g $OUTDIR/gpu$g $PER_GPU > $OUTDIR/gpu$g.log &
 done
 
-wait                     # wait until all copies have finished
-echo "All $N_GPUS runs finished."
+wait
+echo "All $N_GPUS runs finished. Output in $OUTDIR/"
