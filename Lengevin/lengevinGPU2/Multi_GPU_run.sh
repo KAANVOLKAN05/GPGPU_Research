@@ -2,7 +2,7 @@
 # Runs langevin on every GPU at the same time, one copy per GPU.
 # All output goes into one folder.
 
-N_GPUS=4                 # number of lines from nvidia-smi -L
+N_GPUS=2                 # number of lines from nvidia-smi -L
 TOTAL=100000            # total particles across all GPUs
 OUTDIR=camel_run         # folder for all files of this run
 
