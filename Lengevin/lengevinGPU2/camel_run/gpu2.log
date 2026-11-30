@@ -1,0 +1,19 @@
+GPU          : Tesla K80
+Potential    : camel back
+Particles    : 125000
+Seed         : 2
+dt, t_max    : 0.005, 20
+Steps        : 4000 (save every 40)
+Histogram    : 100 x 100 bins on [-2.5, 2.5]
+  saved frame  10 / 100   (t = 2.000)
+  saved frame  20 / 100   (t = 4.000)
+  saved frame  30 / 100   (t = 6.000)
+  saved frame  40 / 100   (t = 8.000)
+  saved frame  50 / 100   (t = 10.000)
+  saved frame  60 / 100   (t = 12.000)
+  saved frame  70 / 100   (t = 14.000)
+  saved frame  80 / 100   (t = 16.000)
+  saved frame  90 / 100   (t = 18.000)
+  saved frame 100 / 100   (t = 20.000)
+Particles inside grid: first frame 125000, last frame 125000 (of 125000)
+Wrote camel_run/gpu2_counts.bin and camel_run/gpu2_t.bin
