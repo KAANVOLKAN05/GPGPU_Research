@@ -3,7 +3,7 @@
 # All output goes into one folder.
 
 N_GPUS=4                 # number of lines from nvidia-smi -L
-TOTAL=1000000            # total particles across all GPUs
+TOTAL=100000            # total particles across all GPUs
 OUTDIR=camel_run         # folder for all files of this run
 
 PER_GPU=$((TOTAL / N_GPUS))
