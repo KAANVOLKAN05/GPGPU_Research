@@ -10,9 +10,11 @@ PER_GPU=$((TOTAL / N_GPUS))
 
 mkdir -p $OUTDIR         # create the folder (no error if it already exists)
 
+SECONDS=0                # bash's built-in timer, reset to 0
+
 for g in $(seq 0 $((N_GPUS - 1))); do
     CUDA_VISIBLE_DEVICES=$g ./langevin $g $OUTDIR/gpu$g $PER_GPU > $OUTDIR/gpu$g.log &
 done
 
 wait
-echo "All $N_GPUS runs finished. Output in $OUTDIR/"
+echo "All $N_GPUS runs finished in $SECONDS s. Output in $OUTDIR/"
