@@ -93,11 +93,17 @@ for step in range(n_steps):
 
 fig, ax = plt.subplots()
 line, = ax.plot(x_array, P_history[0])
+V = -a*x_array**2/2 + b*x_array**4/4
+P_exact = np.exp(-V/alpha)
+P_exact = P_exact / (np.sum(P_exact) * h)
+ax.plot(x_array, P_exact, "--")
 ax.set_ylim(0, 1.1 * np.max(P_history))
-for i in range(len(P_history)):
+
+def update(i):
     line.set_ydata(P_history[i])
     ax.set_title(f"t = {t_history[i]:.2f}")
-    plt.pause(0.05)
 
-plt.show()
 
+
+anim = FuncAnimation(fig, update, frames=len(P_history), interval=50)
+anim.save("fokker_planck.gif", writer=PillowWriter(fps=20))
