@@ -1,0 +1,127 @@
+
+
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!10},
+  frame=single,
+  rulecolor=\color{gray!50},
+  xleftmargin=1em,
+  framexleftmargin=0.5em,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\title{GP-GPU Server User Manual}
+\author{Kaan Volkan}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Purpose/Scope}
+This is a starting guide to using the GPGPU server. Upon reading this guide, a person who has never used it is expected to be able to seamlessly integrate the server to their needs. As the server is meant to serve as a research tool, this guide will cover the basics of using and connecting to the server, checking software and hardware limitations, server monitoring, and running a simple C++ script with CUDA. 
+\section{Getting Started}
+A benefit of this system is the availability to physically access it. In order to \textbf{turn on} the server, press the power button all the way at the front of the server for about 3-5 seconds, then let go. In order to turn it off, run the command below instead of using the power button.
+\begin{lstlisting}
+sudo shutdown now
+\end{lstlisting}
+
+You will be prompted to a blank stating page. Any keyboard press will bring up the login page. The user name is "\textbf{student}".
+
+Upon logging in, will see the screen below, more or less the same. This is the cinnamon desktop. You can access your apps by clicking the 9 dots at the bottom left corner.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{BasicScreen1.png}
+    \caption{Screen upon logging in}
+    \label{fig:placeholder}
+\end{figure}
+
+Bring up the terminal by pressing \textbf{control alt T}. Then, create a folder and enter it with
+\begin{lstlisting}
+mkdir UserName
+cd UserName
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{kaanvoolkan.png}
+    \caption{Create a folder on your name}
+    \label{fig:placeholder}
+\end{figure}
+
+\section{Text Editors}
+This computer has \textbf{vi}, \textbf{nano}, and \textbf{emacs}. You can use whichever one you feel most comfortable. If you have no experience with vi or emacs, I suggest using nano for smaller jobs. you can create a text file by typing:
+\begin{lstlisting}
+nano FirstTextDoc.txt
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{HelloWorld.png}
+    \caption{nano text editor view}
+    \label{fig:placeholder}
+\end{figure}
+In order to save your work and exit, \textbf{control-x} then \textbf{Shift-Y}, then press \textbf{Enter}.
+
+\section{Pre-Installed Software}
+\begin{itemize}
+    \item Python 3.8.10
+    \item GNU Octave, version 5.2.0 (This is open source matlab)
+    \item Cuda 11.4 
+    \item c++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0
+\end{itemize}
+\subsection{Notes on using the software}
+In order to run python scripts, use "python3" instead of just "python".
+\begin{lstlisting}
+python3 python_code.py
+\end{lstlisting}
+In order to access the full octave coding environment from the terminal, type
+\begin{lstlisting}
+octave --gui
+\end{lstlisting}
+Cuda 11.4 is very old, always check compatibility prior to using new libraries.
+
+\section{The GP-GPUs}
+GP-GPU stands for General Purpose GPU. This setup has 8 of these GP-GPUs, Tesla K80s. Each of these has 20000 cores, grouped into units called Streaming Multiprocessors. Ypu can split computations into many threads, which run in groups and execute the same instruction simultaneously. This makes GPUs far faster than CPUs for repetitive parallel tasks such as Monte Carlo Simulations. 
+
+\subsection{Nvidia-smi}
+Nvidia commands are important for monitoring your GPUs health and status. For example, if they overheat, they will shut down. Type the command below to learn about the state of your GPUs. 
+\begin{lstlisting}
+nvidia-smi
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{nvidiasmioutput.png}
+    \caption{Partial output of nvidia-smi command}
+    \label{fig:placeholder}
+\end{figure}
+As a result, you should see 8 GPUs, indexed 0 to 7. While they are not running explicit computations, their temperature should hower slightly above the room temperature. While running longer computations, any temperature above 60C would begin to be concerning. In order to watch the real time change in your GPUs state, instead type: 
+
+\begin{lstlisting}
+watch -n 1 nvidia-smi -l
+\end{lstlisting}
+
+\section{Further Guides}
+This section has some great references and further reading material.
+\subsection{GPU Monitoring}
+I have made a nice library using the nvidia smi functions for constantly monitoring the GPU information such as temperature and recording it. You can find it and use it under "\textbf{ServerMonitoringFunctions}" folder. 
+You can also find other nvidia commands from the following link: \url{https://gist.github.com/omerfsen/8ecb620675525ac724a92bdf5a31a4b3} 
+
+\subsection{Example Cuda Code}
+You can find example cuda code under the folder named ...
+
+
+
+
+
+
+
+\end{document}
