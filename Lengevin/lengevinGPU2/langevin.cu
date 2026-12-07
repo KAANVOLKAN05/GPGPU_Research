@@ -350,6 +350,8 @@ int main(int argc, char** argv)
     if (argc > 1) p.seed = strtoull(argv[1], NULL, 10);
     if (argc > 2) prefix = argv[2];
     if (argc > 3) p.n_particles = atoi(argv[3]);
+    if (argc > 4) p.temp  = atof(argv[4]);
+    if (argc > 5) p.t_max = atof(argv[5]);
 
     // derived values
     p.noise_coef = sqrt(2.0 * p.temp * p.dt);
