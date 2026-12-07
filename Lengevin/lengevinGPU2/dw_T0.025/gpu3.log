@@ -1,19 +1,39 @@
 GPU          : Tesla K80
-Potential    : camel back
+Potential    : double well
 Particles    : 1000000
 Seed         : 3
-dt, t_max    : 0.005, 20
-Steps        : 4000 (save every 40)
-Histogram    : 100 x 100 bins on [-2.5, 2.5]
-  saved frame  10 / 100   (t = 2.000)
-  saved frame  20 / 100   (t = 4.000)
-  saved frame  30 / 100   (t = 6.000)
-  saved frame  40 / 100   (t = 8.000)
-  saved frame  50 / 100   (t = 10.000)
-  saved frame  60 / 100   (t = 12.000)
-  saved frame  70 / 100   (t = 14.000)
-  saved frame  80 / 100   (t = 16.000)
-  saved frame  90 / 100   (t = 18.000)
-  saved frame 100 / 100   (t = 20.000)
+dt, t_max    : 0.01, 1700
+Steps        : 170000 (save every 566)
+Histogram    : 100 x 100 bins on [-2, 2]
+  saved frame  10 / 300   (t = 56.600)
+  saved frame  20 / 300   (t = 113.200)
+  saved frame  30 / 300   (t = 169.800)
+  saved frame  40 / 300   (t = 226.400)
+  saved frame  50 / 300   (t = 283.000)
+  saved frame  60 / 300   (t = 339.600)
+  saved frame  70 / 300   (t = 396.200)
+  saved frame  80 / 300   (t = 452.800)
+  saved frame  90 / 300   (t = 509.400)
+  saved frame 100 / 300   (t = 566.000)
+  saved frame 110 / 300   (t = 622.600)
+  saved frame 120 / 300   (t = 679.200)
+  saved frame 130 / 300   (t = 735.800)
+  saved frame 140 / 300   (t = 792.400)
+  saved frame 150 / 300   (t = 849.000)
+  saved frame 160 / 300   (t = 905.600)
+  saved frame 170 / 300   (t = 962.200)
+  saved frame 180 / 300   (t = 1018.800)
+  saved frame 190 / 300   (t = 1075.400)
+  saved frame 200 / 300   (t = 1132.000)
+  saved frame 210 / 300   (t = 1188.600)
+  saved frame 220 / 300   (t = 1245.200)
+  saved frame 230 / 300   (t = 1301.800)
+  saved frame 240 / 300   (t = 1358.400)
+  saved frame 250 / 300   (t = 1415.000)
+  saved frame 260 / 300   (t = 1471.600)
+  saved frame 270 / 300   (t = 1528.200)
+  saved frame 280 / 300   (t = 1584.800)
+  saved frame 290 / 300   (t = 1641.400)
+  saved frame 300 / 300   (t = 1698.000)
 Particles inside grid: first frame 1000000, last frame 1000000 (of 1000000)
 Wrote dw_T0.025/gpu3_counts.bin and dw_T0.025/gpu3_t.bin

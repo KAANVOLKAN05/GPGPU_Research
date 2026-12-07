@@ -1,19 +1,39 @@
 GPU          : Tesla K80
-Potential    : camel back
+Potential    : double well
 Particles    : 1000000
 Seed         : 4
-dt, t_max    : 0.005, 20
-Steps        : 4000 (save every 40)
-Histogram    : 100 x 100 bins on [-2.5, 2.5]
-  saved frame  10 / 100   (t = 2.000)
-  saved frame  20 / 100   (t = 4.000)
-  saved frame  30 / 100   (t = 6.000)
-  saved frame  40 / 100   (t = 8.000)
-  saved frame  50 / 100   (t = 10.000)
-  saved frame  60 / 100   (t = 12.000)
-  saved frame  70 / 100   (t = 14.000)
-  saved frame  80 / 100   (t = 16.000)
-  saved frame  90 / 100   (t = 18.000)
-  saved frame 100 / 100   (t = 20.000)
+dt, t_max    : 0.01, 4500
+Steps        : 450000 (save every 1500)
+Histogram    : 100 x 100 bins on [-2, 2]
+  saved frame  10 / 300   (t = 150.000)
+  saved frame  20 / 300   (t = 300.000)
+  saved frame  30 / 300   (t = 450.000)
+  saved frame  40 / 300   (t = 600.000)
+  saved frame  50 / 300   (t = 750.000)
+  saved frame  60 / 300   (t = 900.000)
+  saved frame  70 / 300   (t = 1050.000)
+  saved frame  80 / 300   (t = 1200.000)
+  saved frame  90 / 300   (t = 1350.000)
+  saved frame 100 / 300   (t = 1500.000)
+  saved frame 110 / 300   (t = 1650.000)
+  saved frame 120 / 300   (t = 1800.000)
+  saved frame 130 / 300   (t = 1950.000)
+  saved frame 140 / 300   (t = 2100.000)
+  saved frame 150 / 300   (t = 2250.000)
+  saved frame 160 / 300   (t = 2400.000)
+  saved frame 170 / 300   (t = 2550.000)
+  saved frame 180 / 300   (t = 2700.000)
+  saved frame 190 / 300   (t = 2850.000)
+  saved frame 200 / 300   (t = 3000.000)
+  saved frame 210 / 300   (t = 3150.000)
+  saved frame 220 / 300   (t = 3300.000)
+  saved frame 230 / 300   (t = 3450.000)
+  saved frame 240 / 300   (t = 3600.000)
+  saved frame 250 / 300   (t = 3750.000)
+  saved frame 260 / 300   (t = 3900.000)
+  saved frame 270 / 300   (t = 4050.000)
+  saved frame 280 / 300   (t = 4200.000)
+  saved frame 290 / 300   (t = 4350.000)
+  saved frame 300 / 300   (t = 4500.000)
 Particles inside grid: first frame 1000000, last frame 1000000 (of 1000000)
 Wrote dw_T0.0208/gpu4_counts.bin and dw_T0.0208/gpu4_t.bin
