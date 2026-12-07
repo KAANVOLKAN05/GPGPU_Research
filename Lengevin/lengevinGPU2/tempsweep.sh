@@ -3,7 +3,7 @@
 
 N_GPUS=8
 TOTAL=8000000
-TEMP=0.0625              # change for each run
+TEMP=0.0417              # change for each run
 TMAX=100                 # change for each run
 OUTDIR=dw_T$TEMP         # folder name includes the temperature
 
