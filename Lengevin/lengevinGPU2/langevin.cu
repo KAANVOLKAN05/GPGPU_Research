@@ -43,7 +43,7 @@
 //   1 = camel back    V = 2x^2 - 1.05x^4 + x^6/6 + xy + y^2
 // Change this number and recompile to switch.
 // -----------------------------------------------------------------------------
-#define USE_CAMEL 1
+#define USE_CAMEL 0
 
 
 // -----------------------------------------------------------------------------
@@ -322,7 +322,7 @@ int main(int argc, char** argv)
     p.temp = 0.25;
     p.n_particles = 1000000;
     p.seed = 42;
-    p.n_saves = 100;
+    p.n_saves = 300;
     p.n_bins = 100;
 
 #if USE_CAMEL == 0
@@ -333,6 +333,8 @@ int main(int argc, char** argv)
     p.dt = 0.01;
     p.t_max = 4.0;
     p.L = 2.0;
+    p.x0 = -0.70710678;   // left minimum, x = -sqrt(a/b)
+    p.sigma = 0.05;       // narrow start
 #else
     // camel back, same values as the Python notebook
     p.a = 0.0;     // not used
