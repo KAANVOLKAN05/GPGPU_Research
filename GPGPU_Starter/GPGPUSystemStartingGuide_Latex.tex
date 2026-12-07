@@ -1,0 +1,233 @@
+
+
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!10},
+  frame=single,
+  rulecolor=\color{gray!50},
+  xleftmargin=1em,
+  framexleftmargin=0.5em,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\title{GP-GPU Server User Manual}
+\author{Kaan Volkan}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+\section{Purpose/Scope}
+This is a starting guide to using the GPGPU server. Upon reading this guide, a person who has never used it is expected to be able to seamlessly integrate the server to their needs. As the server is meant to serve as a research tool, this guide will cover the basics of using and connecting to the server, checking software and hardware limitations, server monitoring, and running a simple C++ script with CUDA. 
+\section{Getting Started}
+A benefit of this system is the availability to physically access it. In order to \textbf{turn on} the server, press the power button all the way at the front of the server for about 3-5 seconds, then let go. In order to turn it off, run the command below instead of using the power button.
+\begin{lstlisting}
+sudo shutdown now
+\end{lstlisting}
+
+You will be prompted to a blank stating page. Any keyboard press will bring up the login page. The user name is "\textbf{student}" and the password is on the case. 
+
+Upon logging in, will see the screen below, more or less the same. This is the cinnamon desktop. You can access your apps by clicking the 9 dots at the bottom left corner.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{BasicScreen1.png}
+    \caption{Screen upon logging in}
+    \label{fig:placeholder}
+\end{figure}
+
+Bring up the terminal by pressing \textbf{control alt T}. Then, create a folder and enter it with
+\begin{lstlisting}
+mkdir UserName
+cd UserName
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{kaanvoolkan.png}
+    \caption{Create a folder on your name}
+    \label{fig:placeholder}
+\end{figure}
+
+\section{Text Editors}
+This computer has \textbf{vi}, \textbf{nano}, and \textbf{emacs}. You can use whichever one you feel most comfortable. If you have no experience with vi or emacs, I suggest using nano for smaller jobs. you can create a text file by typing:
+\begin{lstlisting}
+nano FirstTextDoc.txt
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{HelloWorld.png}
+    \caption{nano text editor view}
+    \label{fig:placeholder}
+\end{figure}
+In order to save your work and exit, \textbf{control-x} then \textbf{Shift-Y}, then press \textbf{Enter}.
+
+\section{Pre-Installed Software}
+\begin{itemize}
+    \item Python 3.8.10
+    \item GNU Octave, version 5.2.0 (This is open source matlab)
+    \item Cuda 11.4 
+    \item c++ 9.4.0
+\end{itemize}
+\subsection{Notes on using the software}
+In order to run python scripts, use "python3" instead of just "python".
+\begin{lstlisting}
+python3 python_code.py
+\end{lstlisting}
+In order to access the full octave coding environment from the terminal, type
+\begin{lstlisting}
+octave --gui
+\end{lstlisting}
+Cuda 11.4 is very old, always check compatibility prior to using new libraries.
+
+\section{The GP-GPUs}
+GP-GPU stands for General Purpose GPU. This setup has 8 of these GP-GPUs, Tesla K80s. Each of these has 20000 cores, grouped into units called Streaming Multiprocessors. You can split computations into many threads, which run in groups and execute the same instruction simultaneously. This makes GPUs far faster than CPUs for repetitive parallel tasks such as Monte Carlo Simulations. While the code looks similar, using CUDA, we can instruct the GPU from the HOST to launch the multiple processes at once. Within the GPUs, we use thread indexing instead of for loops so the threads with assigned tasks all process at the same time.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{GPUWorkstationConceptDwg.png}
+    \caption{GPU workstation concept drawing}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Nvidia-smi}
+Nvidia commands are important for monitoring your GPUs health and status. For example, if they overheat, they will shut down. Type the command below to learn about the state of your GPUs. 
+\begin{lstlisting}
+nvidia-smi
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{nvidiasmioutput.png}
+    \caption{Partial output of nvidia-smi command}
+    \label{fig:placeholder}
+\end{figure}
+As a result, you should see 8 GPUs, indexed 0 to 7. While they are not running explicit computations, their temperature should hower slightly above the room temperature. While running longer computations, any temperature above 60C would begin to be concerning. In order to watch the real time change in your GPUs state, instead type: 
+
+\begin{lstlisting}
+watch -n 1 nvidia-smi -l
+\end{lstlisting}
+
+\section{Further Guides}
+\subsection{GPU Monitoring}
+I have made a nice library using the nvidia smi functions for constantly monitoring the GPU information such as temperature and recording it. You can find it and use it under "\textbf{ServerMonitoringFunctions}" folder. 
+You can also find other nvidia commands from the following link: \url{https://gist.github.com/omerfsen/8ecb620675525ac724a92bdf5a31a4b3} 
+
+\subsection{Example Code}
+The following two programs compute the distance between 64 evenly spaced points on the interval $[0,1]$ and a reference point of $0.5$. The first runs serially on the CPU. The second performs the same computation in parallel on the GPU.
+
+\subsubsection{Serial Version (CPU)}
+
+\begin{lstlisting}[language=C++, caption={Serial distance calculation}, label={lst:serialdistance}]
+#include <math.h>
+
+#define N 64
+
+float distance(float x1, float x2)
+{
+    return sqrt((x2 - x1) * (x2 - x1));
+}
+
+float scale(int i, int n)
+{
+    return ((float)i) / (n - 1);
+}
+
+int main()
+{
+    float out[N] = {0.0F};
+    float ref = 0.5f;
+
+    for (int i = 0; i < N; ++i)
+    {
+        float x = scale(i, N);
+        out[i] = distance(x, ref);
+    }
+
+    return 0;
+}
+\end{lstlisting}
+Compile and run:
+\begin{lstlisting}
+g++ distance.cpp -o distance
+./distance
+\end{lstlisting}
+\begin{itemize}
+    \item \texttt{\#define N 64} sets the number of points.
+    \item \texttt{distance()} returns the absolute distance between two values
+    \item \texttt{scale()} maps an integer as an index to the generated floats
+    \item \texttt{main()} allocates an output array of 64 floats and sets the reference point to $0.5$. The \texttt{for} loop computes the value each index one at a time.
+\end{itemize}
+
+\subsubsection{Parallel Version (GPU)}
+\begin{lstlisting}[language=CUDA, caption={Parallel distance calculation with CUDA}, label={lst:cudadistance}]
+#include <stdio.h>
+
+#define TPB 32
+#define N 64
+
+__device__ float distance(float x1, float x2)
+{
+    return sqrt((x2 - x1) * (x2 - x1));
+}
+
+__device__ float scale(int i, int n)
+{
+    return ((float)i) / (n - 1);
+}
+
+__global__ void distanceKernel(float *d_out, float ref, int len)
+{
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    const float x = scale(i, len);
+    d_out[i] = distance(x, ref);
+    printf("i = %2d: dist from %f to %f is %f.\n", i, ref, x, d_out[i]);
+}
+
+int main()
+{
+    const float ref = 0.5f;
+    float *d_out = 0;
+
+    cudaMalloc(&d_out, N * sizeof(float));
+
+    distanceKernel<<<N / TPB, TPB>>>(d_out, ref, N);
+    cudaDeviceSynchronize();
+
+    cudaFree(d_out);
+    return 0;
+}
+\end{lstlisting}
+
+\begin{itemize}
+    \item \texttt{TPB} (threads per block) is set to 32, the number of threads that execute the same instruction together.
+    \item The \texttt{\_\_device\_\_} qualifier marks \texttt{distance()} and \texttt{scale()} as functions that run on the GPU and can only be called from GPU code. Their bodies are identical to the serial version.
+    \item The \texttt{\_\_global\_\_} qualifier marks \texttt{distanceKernel()} as a \textbf{kernel}: a function launched from the CPU (host) that runs on the GPU (device). Every thread executes the same kernel code.
+    \item \texttt{blockIdx.x * blockDim.x + threadIdx.x} computes a unique global index for each thread. \texttt{blockIdx.x} is the block number, \texttt{blockDim.x} is the number of threads per block (32), and \texttt{threadIdx.x} is the thread number within its block. Thread 5 of block 1 therefore handles index $1 \cdot 32 + 5 = 37$. This index replaces the loop variable \texttt{i} from the serial version, so the \texttt{for} loop disappears.
+
+    \item \texttt{cudaMalloc()} allocates memory for 64 floats in GPU memory. 
+    \item \texttt{distanceKernel<<<N/TPB, TPB>>>} launches the kernel with $64/32 = 2$ blocks of 32 threads each, for 64 threads total: one per point.
+    \item \texttt{cudaFree()} releases the GPU memory.
+\end{itemize}
+
+Compile and run. The Tesla K80 has compute capability 3.7, so the architecture flag is required:
+\begin{lstlisting}
+nvcc -arch=sm_37 distance.cu -o distance
+./distance
+\end{lstlisting}
+
+
+
+
+
+
+
+
+\end{document}
