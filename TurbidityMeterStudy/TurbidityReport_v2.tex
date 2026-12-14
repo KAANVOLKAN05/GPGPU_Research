@@ -1,0 +1,555 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{hyperref}
+
+\title{Water Turbidity Results -- Outline}
+\author{Kaan Volkan}
+\date{August 2026}
+
+\begin{document}
+
+\maketitle
+% Do you think my abstract or intro should more directly address the results I am showing?
+This report provides data on in silico measurements of photon scattering in turbid water. It uses Monte Carlo eXtreme (MCX) to simulate photon transport in media with varying turbidity levels. Our findings show the ideal detector geometry for various IOPs and design restrictions when optimizing for sensitivity and detector irradiance.
+\section{Background}
+Turbidity is a measure of the haziness of a fluid caused by particulates within the fluid. The Nephelometric Turbidity Unit (NTU) is the standard unit of turbidity and represents how much light scatters at 90 degrees from the beam line.
+Turbidity measurements are important for a host of reasons, ranging from environmental preservation to food safety, such as tracking the loss of shallow-water vegetation caused by the highly turbid waters of the Chesapeake Bay. It is important to keep track of water turbidity in order to understand changes in sediment and phytoplankton levels and to take preemptive action to prevent long-lasting harm.
+
+\subsection{Instrumentation Background}
+
+The Secchi disk is a black-and-white disk with a 30~cm diameter. A string is attached to the disk, and the disk is lowered into the water. When the black and white sections of the disk can no longer be distinguished, the depth is recorded. This depth is related to the turbidity. This method is widely used for measuring the turbidity of open waters.
+
+Most modern turbidity meters have a light source and a detector photodiode positioned at 90 degrees from the light source. Some meters also have a detector at 180 degrees in order to measure the transmittance loss alongside the scattering. Constructing a turbidity meter and obtaining accurate measurements involves optimizing numerous parameters, such as the z-distance and x-distance of the off-beam detector, op-amp gain, source beam profile, detector acceptance angle, and external noise. While these may be solvable, the problem gains three extra dimensions when considering the variability of the absorption coefficient, scattering coefficient, and volume scattering function of the medium, namely the inherent optical properties (IOPs) of the water. The design becomes a ``chicken-and-egg'' problem, as the instrument must be designed for the range of values it is being constructed to measure. While constructing a detector able to function throughout a wide range of IOPs serves as a simple solution, the cost and complexity of such a design place it outside the budget of the intended clientele in nature conservation.
+\begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{Figures/SimpleSetup.png}
+        \caption{Geometry of a simple turbidity meter. Detectors on and off the beam line measure the transmitted and scattered light.}
+        \label{Setup2}
+    \end{figure}
+
+\section{Theory}
+
+    \subsection{Inherent Optical Properties}
+    The inherent optical properties of matter are the absorption coefficient ($\mu_a$), the scattering coefficient ($\mu_s$), and the volume scattering function ($\beta(\psi)$). These describe the interaction of matter with radiation. The absorption coefficient describes the number of absorption events that occur per unit distance traveled. The scattering coefficient describes the number of scattering events that occur per unit distance traveled. We use $\frac{\text{event}}{\text{mm}}$ for these coefficients. The volume scattering function describes the distribution of scattering angles ($\psi$) with respect to the incident beam ($\xi'$). Below are representations of single absorption and scattering events.
+
+
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\columnwidth]{Figures/AbsorptionEvent.png}
+        \caption{Conceptualization of an absorption event for a single photon}
+        \label{AbsorptionEvent}
+    \end{figure}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\columnwidth]{Figures/SingleScattering.png}
+        \caption{Conceptualization of a scattering event}
+        \label{SingleScattering}
+    \end{figure}
+
+    \subsection{Volume Scattering Functions}
+
+
+    Volume scattering functions (VSFs) describe the probability distribution of the scattering direction upon an individual scattering event. An isotropic VSF carries equal probability of scattering in any direction upon a scattering event. If scattering is not isotropic, it is called anisotropic.
+
+    In this report, we consider two volume scattering functions, the Henyey--Greenstein (HG) VSF and the Fournier--Forand (FF) VSF, and we proceed with the Fournier--Forand VSF.
+
+    The Henyey--Greenstein function derives from Mie theory and assumes a uniform distribution of uniformly sized particles. Henyey--Greenstein is written as a function of $g$, the anisotropy factor. The anisotropy factor is a number between $-1$ and $1$; it is the average cosine of the scattering angle. As such, a high $g$ implies that the scattering is forward-biased. HG is widely used in industry and in Monte Carlo methods because it has a closed-form analytic inverse, which is needed for efficient sampling of the distribution.
+
+    \begin{equation}
+        p_{\mathrm{HG}}(\psi)
+        =
+        \frac{1-g^2}
+        {4\pi\left(1+g^2-2g\cos\psi\right)^{3/2}}
+    \end{equation}
+
+
+    \begin{equation}
+        g = \langle \cos\psi \rangle
+        = 2\pi \int_{0}^{\pi} p(\psi)\cos\psi\sin\psi\,d\psi
+    \end{equation}
+     The Fournier--Forand function modifies HG by considering the index of refraction of the suspended particles as well as their size distribution. This function very closely approximates Petzold's measurements [] of the volume scattering function in natural waters. FF approximates the measurements significantly more closely at small scattering angles. For processes in turbid water, where most scattering events deviate minimally from the direction of travel ($\psi<2^\circ$), these small angles become critical. This distribution is given by $\beta_{FF}(\psi)$.
+    \begin{equation}
+        \nu = \frac{3-\mu}{2}
+        \end{equation}
+
+        \begin{equation}
+        \delta(\psi)
+        =
+        \frac{4}{3(n-1)^2}
+        \sin^2\left(\frac{\psi}{2}\right)
+        \end{equation}
+
+
+        \begin{equation}
+            \begin{aligned}
+            \beta_{FF}(\psi)
+            ={}&
+            \frac{1}
+            {4\pi(1-\delta)^2\delta^\nu}
+            \Bigg[
+            \nu(1-\delta)
+            -\left(1-\delta^\nu\right)
+            \\
+            &+
+            \left(
+            \delta\left(1-\delta^\nu\right)
+            -\nu(1-\delta)
+            \right)
+            \sin^{-2}\left(\frac{\psi}{2}\right)
+            \Bigg]
+            \\
+            &+
+            \frac{1-\delta_\pi^\nu}
+            {16\pi(\delta_\pi-1)\delta_\pi^\nu}
+            \left(3\cos^2\psi-1\right).
+        \end{aligned}
+    \end{equation}
+
+        \begin{figure}[ht]
+        \centering
+        \includegraphics[width=0.45\textwidth]{Figures/Screenshot 2026-08-31 074823.png}
+        \includegraphics[width=0.45\textwidth]{Figures/Screenshot 2026-08-31 074800.png}
+        \caption{Comparison of the Fournier--Forand and Henyey--Greenstein volume scattering functions (VSFs)}
+    \end{figure}
+
+    As a two-parameter function, FF has multiple combinations of $n$ and the Junge parameter $\mu$ that yield the same function; as such, the backscatter fraction is commonly used as the defining parameter. The same parameter is also often used to define HG~\cite{mobleyFF}.
+    \begin{equation}
+        B_{\mathrm{HG}}
+        =
+        \frac{1-g}{2g}
+        \left(
+        \frac{1+g}{\sqrt{1+g^2}}-1
+        \right)
+    \end{equation}
+
+    \begin{equation}
+        B_{\mathrm{FF}}
+        =
+        1-
+        \frac{
+        1-\delta\left(\frac{\pi}{2}\right)^{\nu+1}
+        -\frac{1}{2}\left(1-\delta\left(\frac{\pi}{2}\right)^\nu\right)
+        }{
+        \left(1-\delta\left(\frac{\pi}{2}\right)\right)
+        \delta\left(\frac{\pi}{2}\right)^\nu
+        }
+    \end{equation}
+
+
+    The figure below compares the two functions at the same backscatter fraction of $0.0144$. This value is used because it is close to commonly reported backscatter fractions for turbid water.
+     \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.80\textwidth]{Figures/HG_FF_Comparison.png}
+    \caption{Comparison of the Fournier--Forand and Henyey--Greenstein VSFs at equal backscatter fraction, $B_{HG}=B_{FF}=0.0144$}
+    \end{figure}
+
+
+
+    \subsection{High Optical Depth and Monte Carlo}
+    Given the scattering coefficient, the absorption coefficient, and the parameters defining the Fournier--Forand distribution, a Monte Carlo simulation allows us to solve for the intensity of light at various angles and distances from a light source. At high optical depth, which refers to the regime where multiple scattering and absorption events occur, it is important to note that the Monte Carlo results will not approximate the Fournier--Forand distribution. This is because the VSF only describes the distribution for a single scattering event. The accumulation of these events leads to a different distribution at various distances.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.80\textwidth]{Figures/MultipleScattering.png}
+    \caption{Multiple-scattering regime, where an analytical distribution over angles and distances becomes computationally unreasonable and a Monte Carlo simulation is needed.}
+    \end{figure}
+
+
+
+\section{Computation}
+    This report uses the Monte Carlo eXtreme (MCX) software to run Monte Carlo simulations on eight Tesla K80 GPGPUs. The MCX workflow is as follows~\cite{fang2009mcx}:
+    \begin{enumerate}
+        \item A photon is first launched at the position of the source along an incident direction vector with an initial packet weight of 1.
+        \item A scattering length, the distance to the next scattering event site, is computed from an exponential distribution using the scattering coefficient of the current voxel.
+        \item The photon packet is stepped one voxel length along the scattering trajectory (if the remaining scattering length is less than one voxel, it stops at the end of the trajectory).
+        \item The packet weight is reduced according to the absorption coefficient along that step.
+        \item The packet weight is added to its current voxel's raw probability at a fixed time interval and temporally binned based on user-specified time gates.
+        \item Steps 3--5 are repeated until the photon has traveled the total scattering length.
+        \item A new scattering direction vector is calculated: the azimuth and zenith scattering angles are computed, respectively, from a random number uniformly distributed in $[0,2\pi)$ and a random number in $[0,\pi]$ following the specified phase function.
+        \item Steps 2--7 are repeated until the photon exits the domain or reaches the maximum time gate.
+        \item Steps 1--8 are repeated until the total number of packet steps or simulated photons is reached.
+    \end{enumerate}
+
+    The simulation parameters used for the two setups are given in the tables below. The first setup is the large-volume setup, where the source is placed at the center of the volume and the analysis is performed on a circle around the source within a planar slice. The second setup is constructed in direct reference to Figure~\ref{Setup2}, the turbidity meter. The source is placed on the $-x$ face and points toward the $+x$ face. The domain is a rectangular box, and the photons leaving the domain through a 1~mm strip running through the centers of the $+y$ and $+x$ faces are recorded and binned by position.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{Figures/ExperimentalSetup1.png}
+        \caption{Geometry of Setup~1, a $250~\mathrm{cm}^3$ homogeneous domain with a central pencil-beam source}
+        \label{ExperimentalSetup1}
+    \end{figure}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{Figures/ExperimentalSetup1_v2.png}
+        \caption{Geometry of Setup~2, which has detectors facing the beam line from an orthogonal direction, shown by the red squares, at variable distances}
+        \label{ExperimentalSetup1_v2}
+    \end{figure}
+    \begin{table}[H]
+        \centering
+        \caption{Monte Carlo Parameters -- Setup 1}
+        \begin{tabular}{ll}
+        \hline
+        Parameter & Value \\
+        \hline
+        Number of photons & $10^7$ \\
+        Domain size & $500\times500\times500$ voxels \\
+        Voxel size & $1~\mathrm{mm}$ \\
+        Source position & $(250,250,250)$ \\
+        Source direction & $(0,0,1)$ \\
+        Absorption coefficient, $\mu_a$ & specified at runtime \\
+        Scattering coefficient, $\mu_s$ & specified at runtime \\
+        Phase function & Fournier--Forand \\
+        Junge parameter, $\mu$ & $3.56$ \\
+        FF relative refractive index, $n_{\mathrm{FF}}$ & $1.09$ \\
+        Boundary condition & Absorbing \\
+        Time gate & $0$--$5~\mathrm{ns}$ \\
+        \hline
+        \end{tabular}
+    \end{table}
+        \begin{table}[H]
+        \centering
+        \caption{Monte Carlo Parameters -- Setup 2}
+        \begin{tabular}{ll}
+        \hline
+        Parameter & Value \\
+        \hline
+        Number of photons & $10^7$ \\
+        Domain size & $100\times30\times...$ voxels \\
+        Voxel size & $1~\mathrm{mm}$ \\
+        Source position & $(1,15,50)$ \\
+        Source direction & $(1,0,0)$ \\
+        Absorption coefficient, $\mu_a$ & $0.001,0.0015,...,0.005~\mathrm{mm}^{-1}$ \\
+        Scattering coefficient, $\mu_s$ & $0.01,0.02,...,0.1~\mathrm{mm}^{-1}$ \\
+        Phase function & Fournier--Forand \\
+        Junge parameter, $\mu$ & $3.56$ \\
+        FF relative refractive index, $n_{\mathrm{FF}}$ & $1.09$ \\
+        Boundary condition & Absorbing \\
+        Time gate & $0$--$5~\mathrm{ns}$ \\
+        \hline
+        \end{tabular}
+    \end{table}
+\section{Results}
+    The Results section presents findings from experimental Setup~2, shown in Figure~\ref{ExperimentalSetup1_v2}.
+
+    \subsection{Optimal position of the detector along the x axis given the detector height, $\mu_a$, $\mu_s$, and $\beta(\psi)$}
+    This example assumes $\mu_s = 0.04~\mathrm{mm}^{-1}$, $\mu_a = 0.003~\mathrm{mm}^{-1}$, $\beta(\psi)$ as the Fournier--Forand function with $B_{FF} = 0.0144$, and $z = 70$~mm, which yields an off-beam distance of $20$~mm given that the source is positioned at $z=50$~mm. In the figure below, the x axis represents the position where photons exit the detector surface, which spans the entire axis. The x-axis values here correspond directly to the red squares shown in Figure~\ref{ExperimentalSetup1_v2}. The y axis, labeled Escaping Photon Weight, is the sum of the remaining statistical weights of all photons exiting within each spatial bin. Escaping photon weight can be interpreted as relative detected intensity. This graph shows that, for the given IOPs and detector height, the best placement for a detector, optimizing for maximum radiance, is $100$~mm from the source along the x axis, where the peak appears.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{DistributionFigures/Distribution1.png}
+        \caption{Relative intensity of light at the different x positions where the detector could be placed, for the given IOPs and off-beam detector height ($z = 70$~mm). The maximum relative intensity occurs at 88.8~mm along the x axis.}
+        \label{Distribution1}
+    \end{figure}
+
+    This naturally raises the secondary question of whether this $100$~mm distance remains fixed as the detector height, $z$, changes. Figures~\ref{Distribution2} and~\ref{Distribution3} show that this value depends on the $z$ coordinate.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{DistributionFigures/Distribution2.png}
+        \caption{Relative intensity of light at the different x positions where the detector could be placed, for the given IOPs and off-beam detector height ($z = 65$~mm). The maximum relative intensity occurs at 78.3~mm along the x axis.}
+        \label{Distribution2}
+    \end{figure}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{DistributionFigures/Distribution3.png}
+        \caption{Relative intensity of light at the different x positions where the detector could be placed, for the given IOPs and off-beam detector height ($z = 75$~mm). The maximum relative intensity occurs at 97.7~mm along the x axis.}
+        \label{Distribution3}
+    \end{figure}
+
+     Figure~\ref{Sweep1} below shows the optimal detector position on the x axis, i.e., the position that yields the highest escaping photon weight. This position is estimated by fitting the detector response profile to a gamma distribution, $f(x; k, \theta) = \frac{1}{\Gamma(k)\,\theta^{k}}\,x^{k-1}e^{-x/\theta}$, and calculating its peak.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{SweepFigures/Sweep1.png}
+        \caption{Optimal detector position along the x axis given the height $z$}
+        \label{Sweep1}
+    \end{figure}
+
+    The following graph provides the same information for different $\mu_a$ values.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{SweepFigures/Sweep2.png}
+        \caption{Optimal detector position along the $x$ axis as a function of detector height $z$ for $\mu_a = 0.001$--$0.005$~mm$^{-1}$ ($\mu_s = 0.04$~mm$^{-1}$, $B_{FF} = 0.0144$).}
+        \label{Sweep2}
+    \end{figure}
+
+    It is important to note that, while this graph shows the ideal location for a given $z$ when optimizing for radiance, it does not yield any information about the height of that peak. The following figure shows several of the distribution graphs overlapping.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{DistributionFigures/MultiDistribution1.png}
+        \caption{Off-beam detector response profiles at detector heights $z = 65$, $70$, and $75$~mm ($\mu_s = 0.04$~mm$^{-1}$, $\mu_a = 0.003$~mm$^{-1}$). As $z$ increases, the peak intensity drops and shifts to larger $x$.}
+        \label{MultiDistribution1}
+    \end{figure}
+
+    The height of this maximum peak, given the IOPs and $z$, is shown in Figure~\ref{Sweep3}. It is important to reiterate that each point in this graph gives the maximum relative intensity achievable, provided that the detector is placed at the optimal position on the x axis. As theory would suggest, the curves resemble exponential decay.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{SweepFigures/Sweep4.png}
+        \caption{Maximum escaping photon weight (peak of the gamma fit at the optimal $x$ position) as a function of off-beam detector height $z$, for $\mu_a = 0.001$, $0.003$, and $0.005$~mm$^{-1}$ ($\mu_s = 0.04$~mm$^{-1}$, $B_{FF} = 0.0144$). The achievable signal decays roughly exponentially as the detector moves away from the beam line.}
+        \label{Sweep3}
+    \end{figure}
+
+    Below is the output of a simulation run with an unrealistically high $\mu_s$ to provide a convenient visual for understanding the analysis discussed above. In this image, the black line represents a detector $5$~mm above the beam line, and its point of highest intensity along the x axis is marked with a black magnifier. The red line represents a detector $2.5$~mm above the beam line, and its point of highest intensity is marked with a red magnifier. It must be noted that, despite the lack of strong differentiation in the color grading, moving the red magnifier away from the source would reduce the intensity due to the Beer--Lambert law.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{Figures/FluenceOverSpaceCrazyNumbers.png}
+        \caption{Illustrative fluence map with an unrealistically high scattering coefficient ($\mu_s = 0.2$~mm$^{-1}$, $\mu_a = 0.0001$~mm$^{-1}$). The black and red lines represent detector planes 5~mm and 2.5~mm above the beam line, and the magnifiers mark the position of maximum intensity along each.}
+        \label{CrazyIOPFig}
+    \end{figure}
+
+    \subsection{Detector Sensitivity to Change in Turbidity}
+
+    While a substantial design challenge for the detector orthogonal to the beam line is the amount of light it receives, another consideration is maximizing its sensitivity to changes in turbidity or, in a simplified model, to changes in the scattering coefficient of the water.
+    The results in this section rely on the following assumptions:
+    \begin{itemize}
+        \item Turbidity is directly related to $\mu_s$.
+        \item Turbidity has no relation to $\mu_a$.
+        \item The volume scattering function remains unchanged.
+        \item The range $0.02 \leq \mu_s \leq 0.1~\mathrm{mm}^{-1}$ encompasses reasonable variation in the observed system.
+        \item The remaining simplifying assumptions made throughout this report hold.
+    \end{itemize}
+
+    The figure below compares the detector distribution graphs of a system with $\mu_a = 0.003~\mathrm{mm}^{-1}$, $B_{FF}=0.0144$, and $z = 65$~mm for a range of $\mu_s$ values.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{DistributionFigures/MultiDistribution3.png}
+        \caption{Off-beam detector response profiles for different $\mu_s$ values}
+        \label{MultiDistribution3}
+    \end{figure}
+
+    The sensitivity $S(x,\mu_s)$ of the system at position $x$ as the scattering coefficient goes from $a\rightarrow b$ is given by the difference between the distribution functions $D(x, \mu_s=a)$ and $D(x, \mu_s=b)$:
+    \[
+        S(x,\mu_s=a \rightarrow \mu_s=b) = D(x, \mu_s=a)-D(x,\mu_s=b)
+    \]
+
+
+    \subsubsection{Example Sensitivity Measurement}
+    This example explores the sensitivity of the off-beam detector to changes in $\mu_s$. The other variables are fixed as shown in Figure~\ref{MultiDistribution3}: $\mu_a= 0.003~\mathrm{mm}^{-1}$, $z=65$~mm, source $z$ position $= 50$~mm, and $B_{FF}=0.0144$. Then, an x position is selected for the detector. This example chooses $x=78.3$~mm in order to maximize the escaping photon weight when $\mu_s=0.04~\mathrm{mm}^{-1}$, as shown in Figure~\ref{MultiDistribution4}.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\linewidth]{DistributionFigures/MultiDistribution4.png}
+        \caption{Copy of Figure~\ref{MultiDistribution3} with fewer $\mu_s$ values. The green circle marks the maximum of the distribution for $\mu_s = 0.04$~mm$^{-1}$.}
+        \label{MultiDistribution4}
+    \end{figure}
+
+    The figure below serves as a reminder of the setup.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\linewidth]{Figures/SimpleSetup2_v2.png}
+        \caption{Simplified two-dimensional view of Setup~2, showing the light source, the detectors, and a representation of the scattered and transmitted light.}
+        \label{SimpleSetup2_v2}
+    \end{figure}
+
+
+    In order to find the sensitivity of the detector in this setup as $\mu_s$ moves from $0.04 \rightarrow 0.03$, we perform the following operation. Figure~\ref{MultiDistribution5} shows this operation graphically.
+    \[
+        S(x=78.3,\mu_s=0.04 \rightarrow0.03) = D(x=78.3, \mu_s=0.04)-D(x=78.3,\mu_s=0.03) = 443-343=100
+    \]
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{DistributionFigures/MultiDistribution5.png}
+        \caption{The sensitivity at the modeled position is the difference between the values in green and purple.}
+        \label{MultiDistribution5}
+    \end{figure}
+    Measuring the escaping photon weight at the same x value for other $\mu_s$ values and plotting the results yields Figure~\ref{EscapedPhotonWeightvsMus}, which shows a sublinear trend.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{Figures/EscapedPhotonWeightvsMus.png}
+        \caption{Escaping photon weight at $x = 78.3$~mm as a function of $\mu_s$ ($\mu_a = 0.003$~mm$^{-1}$, $z = 65$~mm, $B_{FF} = 0.0144$).}
+        \label{EscapedPhotonWeightvsMus}
+    \end{figure}
+    Computing the differences between these values to obtain the sensitivity yields Figure~\ref{Sensitivity1}. The shape of this graph warrants further exploration.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{Figures/Sensitivity1.png}
+        \caption{Detector sensitivity: the change in escaping photon weight between consecutive $\mu_s$ values from Figure~\ref{EscapedPhotonWeightvsMus}, plotted against $\mu_s$. Sensitivity generally decreases as turbidity increases.}
+        \label{Sensitivity1}
+    \end{figure}
+    \subsubsection{Relationship between detector height $z$ and detector sensitivity}
+    We previously established that the smallest possible distance between the detector and the beam axis maximizes the radiance, as expected. In this section, we show that it also maximizes sensitivity by comparing the average sensitivity at $\mu_s=0.03$, $0.04$, and $0.05~\mathrm{mm}^{-1}$. These values are chosen because they are expected to be the working range of the device. We also consider the relative sensitivity, since the absolute readout values may be freely amplified or attenuated to match a desired value. The average relative sensitivity is calculated as follows.
+
+    Given that $x^*$ is the optimal detector position, the sensitivity is defined as
+    \[
+    S(x^*, \mu_s \rightarrow \mu_s + \Delta\mu_s) = D(x^*, \mu_s + \Delta\mu_s) - D(x^*, \mu_s).
+    \]
+    The average sensitivity over the working range of $0.03$ to $0.05$ is
+    \[
+    \bar{S}(z) = \frac{1}{N}\sum_{\mu_s = 0.03}^{0.05} S(x^*, \mu_s \rightarrow \mu_s + 0.01).
+    \]
+    The average amplitude over the same range is given by
+    \[
+    \bar{A}(z) = \frac{1}{N}\sum_{\mu_s = 0.03}^{0.06} D(x^*, \mu_s).
+    \]
+    Then, the ratio of the reference amplitude at $z_{\text{ref}}=65$~mm to the amplitude at $z$ is
+    \[
+    R(z) = \frac{\bar{A}(z_{\text{ref}})}{\bar{A}(z)},
+    \]
+    which yields the average relative sensitivity:
+    \[
+    \bar{S}_{\text{rel}}(z) = \bar{S}(z) \times R(z).
+    \]
+    \begin{table}[H]
+    \centering
+    \caption{Average sensitivity around $\mu_s = 0.04~\mathrm{mm}^{-1}$}
+    \label{tab:sensitivity_mus004}
+    \begin{tabular}{cccc}
+    \hline
+    Detector $z$ pos. & Distance to beam & Avg. sensitivity & Avg. relative sensitivity \\
+    \hline
+    65 mm & 15 mm & 74.6 & 74.6\\
+    75 mm & 25 mm & 33.6 & 68.9\\
+    85 mm & 35 mm & 15.0 & 58.5 \\
+    \hline
+    \end{tabular}
+    \end{table}
+
+    Figure~\ref{MultiDistribution7} shows two clusters of distributions. The cluster indicated by the purple ellipse represents distributions taken at $z=65$~mm, and the cluster indicated by the green ellipse represents distributions taken at $z=75$~mm. The closer spacing of the curves at higher $z$ supports this conclusion qualitatively.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\linewidth]{DistributionFigures/MultiDistribution7.png}
+        \caption{Off-beam detector response profiles for $\mu_s = 0.03$--$0.06$~mm$^{-1}$ at two detector heights: $z = 65$~mm (purple cluster) and $z = 75$~mm (green cluster). The tighter spacing of the $z = 75$~mm curves indicates lower sensitivity to changes in $\mu_s$.}
+        \label{MultiDistribution7}
+    \end{figure}
+
+
+\section{Conclusions}
+
+For the classical turbidity meter shown in Figure~\ref{Setup2}, placing the off-beam detector closer to the beam line increases the received radiance, as expected. This proximity also increases sensitivity to changes in $\mu_s$, or turbidity. The following graph shows the best x position for a given $z$ and set of IOPs. Different IOPs and $z$ values may be explored with the interactive plotter at the following link: https://kaanvolkan05.github.io/TurbidWater.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{DistributionFigures/MultiDistribution3.png}
+    \caption{Off-beam detector response profiles for $\mu_s = 0.01$--$0.08$~mm$^{-1}$ at $z = 65$~mm and $\mu_a = 0.003$~mm$^{-1}$. Additional IOP and $z$ combinations are available in the interactive plotter.}
+    \label{MultiDistribution3Repeat}
+\end{figure}
+In generating this database of values, using MCX and a supercomputer containing eight GPGPUs proved invaluable for iterative exploration of the design space. The details of the device are given in \href{https://www.electroniscript.com/}{Professor Brorson's website}.
+
+\section{Validation}
+Validation tests were employed to ensure the correctness of the simulation and the additional methods. Since no similar example with the same input domain and output range was found, a number of sanity checks were performed and compared with theory. In this section, Setup~1, shown in Figure~\ref{ExperimentalSetup1}, was used unless otherwise specified. Analysis was often performed by measuring values on a circle within a 2D cross-section of the system, as shown in Figure~\ref{MonteCarlo1}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{MonteCarloFig/MonteCarlo1.png}
+    \caption{Fluence cross-section through the source plane in Setup~1. The red circle marks an example sampling region for fluence as a function of angle at a fixed radius.}
+    \label{MonteCarlo1}
+\end{figure}
+
+\subsection{No Scattering}
+With no scattering ($\mu_s=0$), the simulation must yield peak intensity on the beam line and zero intensity elsewhere. The intensity must also decrease along the beam line in accordance with the Beer--Lambert law. Running this simulation with various $B_{FF}$, $\mu_a$, and simulation parameters yields the expected results. Figures~\ref{MonteCarlo2} and~\ref{MonteCarlo3} below show the results for a given set of parameters.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{MonteCarloFig/MonteCarlo2.png}
+    \caption{Zero-scattering validation shown as a fluence cross-section in Setup~1. All fluence remains confined to the beam line, as expected.}
+
+    \label{MonteCarlo2}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{MonteCarloFig/MonteCarlo3.png}
+    \caption{Log fluence vs.\ sampling angle for Figure~\ref{MonteCarlo2}}
+    \label{MonteCarlo3}
+\end{figure}
+
+The agreement between theory and simulation for the exponential decay as a function of $\mu_a$ is shown in the table and graph below.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{MonteCarloFig/MonteCarlo4.png}
+    \caption{Normalized fluence on the beam line versus absorption coefficient for MCX compared with the Beer--Lambert prediction $e^{-\mu_a r}$, with $\mu_s = 10^{-7}$~mm$^{-1}$. Log RMSE $= 0.0402$.}
+    \label{MonteCarlo4}
+\end{figure}
+\begin{table}[H]
+\centering
+\begin{tabular}{ccc}
+\hline
+\textbf{Absorption Coeff.} & \textbf{Normalized Fluence} & \textbf{Beer--Lambert} \\
+\hline
+$1\times10^{-7}$ & 1.000 & 1.000 \\
+$1\times10^{-5}$ & 1.007 & 0.999 \\
+$1\times10^{-4}$ & 0.990 & 0.990 \\
+$1\times10^{-3}$ & 0.904 & 0.904 \\
+$1\times10^{-2}$ & 0.366 & 0.367 \\
+$0.1$            & $4.32\times10^{-5}$ & $4.54\times10^{-5}$ \\
+$0.5$            & $\sim 0$ & $\sim 0$ \\
+\hline
+\end{tabular}
+\caption{Comparison of normalized fluence and Beer--Lambert predictions for different absorption coefficients.}
+\label{tab:beer_lambert}
+\end{table}
+
+\subsection{High Scattering}
+In the very-high-scattering regime, the simulation results are expected to resemble an isotropic source despite the use of a directional source. The figures below show, qualitatively and quantitatively, the nearly uniform spread of light around the source.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{MonteCarloFig/MonteCarlo5.png}
+    \caption{High-scattering validation: $\log_{10}$ fluence cross-section in Setup~1 with $\mu_s = 0.99$~mm$^{-1}$. Despite the directional pencil-beam source, the light distribution is nearly isotropic.}
+    \label{MonteCarlo5}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{MonteCarloFig/MonteCarlo6.png}
+    \caption{Log fluence vs.\ sampling angle for Figure~\ref{MonteCarlo5}}
+    \label{MonteCarlo6}
+\end{figure}
+
+\subsection{Validation via Numerically Solving the 1D RTE}
+In order to ensure that the Monte Carlo simulation matches the numerically solved problem, we designed and ran a simpler 1D simulation using both MCX and LLLab.
+    \begin{table}[H]
+        \centering
+        \caption{Monte Carlo Parameters -- Setup 3}
+        \begin{tabular}{ll}
+        \hline
+        Parameter & Value \\
+        \hline
+        Number of photons & $10^7$ (MC only) \\
+        Domain size & $200$ voxels \\
+        Voxel size & $1~\mathrm{mm}$ \\
+        Source position & $0$ \\
+        Source direction & $(1,0,0)$ \\
+        Absorption coefficient, $\mu_a$ & $0.003~\mathrm{mm}^{-1}$ \\
+        Scattering coefficient, $\mu_s$ & $0.03~\mathrm{mm}^{-1}$\\
+        Phase function & Henyey--Greenstein ($g=0.8$)\\
+        Boundary condition & Cyclic \\
+        Time gate & $0$--$5~\mathrm{ns}$ \\
+        \hline
+        \end{tabular}
+    \end{table}
+LLLab solves the 1D RTE and yields the total transmitted (downward) and reflected (upward) fluxes, along with some additional values, as a function of distance.
+
+The output for the given setup is $R_{\text{disort}} = 0.139972$ and $T_{\text{disort}} = 0.254625$, so $R+T = 0.394597$, which means the absorptance is $0.605403$. The same simulation run in MCX yields $R_{\text{MCX}} = 0.13984 \pm 1.0968\times10^{-4}$, $T_{\text{MCX}} = 0.25470 \pm 1.3778\times10^{-4}$, and an absorptance of $0.605$. These values are all within the expected bounds.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{MonteCarloFig/LLLab1.png}
+    \caption{LLLab output showing the transmitted (downward) and reflected (upward) flux}
+    \label{LLLab1}
+\end{figure}
+
+
+\begin{thebibliography}{99}
+
+\bibitem{mobleyHG}
+C. D. Mobley, E. Boss, and C. Roesler,
+``The Henyey--Greenstein Phase Function,''
+\textit{Ocean Optics Web Book}.
+
+\bibitem{mobleyFF}
+C. D. Mobley, E. Boss, and C. Roesler,
+``The Fournier--Forand Phase Function,''
+\textit{Ocean Optics Web Book}.
+\bibitem{fang2009mcx}
+Q. Fang and D. A. Boas,
+``Monte Carlo simulation of photon migration in 3D turbid media accelerated by graphics processing units,''
+\textit{Optics Express},
+vol. 17, no. 22, pp. 20178--20190, 2009.
+
+\end{thebibliography}
+
+\end{document}
