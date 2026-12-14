@@ -31,4 +31,6 @@ Results have been reported in an open source interactive tool: [Turbid Water: Of
 </p>
 
 
+## [Starter Guide](GPGPU_Starter/)
+
 
