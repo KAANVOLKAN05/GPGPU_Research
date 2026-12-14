@@ -9,5 +9,5 @@ Turbidity is a measure of the haziness of a fluid caused by particulates within 
 <p align="center">
   <img src="TurbidityMeterStudy/MonteCarloProj/Figures/MonteCarlo_3.400_n_1.100_mua_0.002_mus_0.03.png" width="45%" alt="MC simulation, n=1.100, mua=0.002, mus=0.03"/>
   &nbsp;&nbsp;
-  <img src="TurbidityMeterStudy/MonteCarloProj/Figures/MonteCarlo_3.400_n_1.100_mua_0.05_mus_0.03.png" width="45%" alt="Description of image 2"/>
+  <img src="TurbidityMeterStudy\MonteCarloProj\Figures\MonteCarlo_3.400_n_1.100_mua_0.5_mus_0.03.png" width="45%" alt="Description of image 2"/>
 </p>
