@@ -12,12 +12,12 @@ Turbidity is a measure of the haziness of a fluid caused by particulates within 
     <td align="center" width="50%">
       <img src="TurbidityMeterStudy/MonteCarloProj/Figures/MonteCarlo_3.400_n_1.100_mua_0.002_mus_0.03.png" width="100%" alt="MC simulation, n=1.100, mua=0.002, mus=0.03"/>
       <br>
-      <em>Figure 1: Caption text here.</em>
+      <em>Figure 1: 2D Slice of MC simulation with high absorption coefficient as a demonstrative piece produced by MCX.</em>
     </td>
     <td align="center" width="50%">
       <img src="TurbidityMeterStudy\MonteCarloProj\Figures\MonteCarlo_3.400_n_1.100_mua_0.5_mus_0.03.png" width="100%" alt="Description of image 2"/>
       <br>
-      <em>Figure 2: Caption text here.</em>
+      <em>Figure 2: 2D Slice of MC simulation with low absorption coefficient as a demonstrative piece produced by MCX.</em>
     </td>
   </tr>
 </table>
