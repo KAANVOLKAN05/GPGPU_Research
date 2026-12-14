@@ -21,3 +21,14 @@ Turbidity is a measure of the haziness of a fluid caused by particulates within 
     </td>
   </tr>
 </table>
+
+Results have been reported in an open source interactive tool: [Turbid Water: Off-Beam Detector Design Explorer](https://kaanvolkan05.github.io/TurbidWater)
+
+<p align="center">
+  <img src="TurbidityMeterStudy\MonteCarloProj\Random\MultiDistribution3(2).png" width="60%" alt="Alt text"/>
+  <br>
+  <em>Figure 1: Example plot from the interactive toolkit.</em>
+</p>
+
+
+
