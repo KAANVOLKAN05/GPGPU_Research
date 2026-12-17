@@ -1,0 +1,39 @@
+GPU          : Tesla K80
+Potential    : double well
+Particles    : 1000000
+Seed         : 4007
+dt, t_max    : 0.01, 27
+Steps        : 2700 (save every 9)
+Histogram    : 100 x 100 bins on [-2, 2]
+  saved frame  10 / 300   (t = 0.900)
+  saved frame  20 / 300   (t = 1.800)
+  saved frame  30 / 300   (t = 2.700)
+  saved frame  40 / 300   (t = 3.600)
+  saved frame  50 / 300   (t = 4.500)
+  saved frame  60 / 300   (t = 5.400)
+  saved frame  70 / 300   (t = 6.300)
+  saved frame  80 / 300   (t = 7.200)
+  saved frame  90 / 300   (t = 8.100)
+  saved frame 100 / 300   (t = 9.000)
+  saved frame 110 / 300   (t = 9.900)
+  saved frame 120 / 300   (t = 10.800)
+  saved frame 130 / 300   (t = 11.700)
+  saved frame 140 / 300   (t = 12.600)
+  saved frame 150 / 300   (t = 13.500)
+  saved frame 160 / 300   (t = 14.400)
+  saved frame 170 / 300   (t = 15.300)
+  saved frame 180 / 300   (t = 16.200)
+  saved frame 190 / 300   (t = 17.100)
+  saved frame 200 / 300   (t = 18.000)
+  saved frame 210 / 300   (t = 18.900)
+  saved frame 220 / 300   (t = 19.800)
+  saved frame 230 / 300   (t = 20.700)
+  saved frame 240 / 300   (t = 21.600)
+  saved frame 250 / 300   (t = 22.500)
+  saved frame 260 / 300   (t = 23.400)
+  saved frame 270 / 300   (t = 24.300)
+  saved frame 280 / 300   (t = 25.200)
+  saved frame 290 / 300   (t = 26.100)
+  saved frame 300 / 300   (t = 27.000)
+Particles inside grid: first frame 1000000, last frame 1000000 (of 1000000)
+Wrote dw_T0.125/gpu7_counts.bin and dw_T0.125/gpu7_t.bin
